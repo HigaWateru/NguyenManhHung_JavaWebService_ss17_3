@@ -1,0 +1,31 @@
+Trong trường hợp chỉ người tạo ra task mới được phép xóa task đó.
+Nên ưu tiên @PreAuthorize.
+@Secured: Chỉ kiểm tra role @Secured("ROLE_PO") hoặc @Secured({"ROLE_DEV","ROLE_QA"})
+Nó chỉ trả lời được câu hỏi người này có role nào?
+Không thể kiểm tra:
+Task này do ai tạo?
+Task này thuộc về ai?
+TaskId trên URL có khớp với user hiện tại không?
+
+@PreAuthorize Hỗ trợ SpEL (Spring Expression Language):
+@PreAuthorize("authentication.name == #username")
+hoặc
+@PreAuthorize("@taskService.isTaskOwner(#taskId, authentication.name)")
+Có thể truy cập:
+Method parameter
+Authentication
+Principal
+Bean Spring
+=> Kiểm tra được quyền động theo dữ liệu thực tế.
+
+Kết luận
+Annotation	Kiểm tra Role	Kiểm tra dữ liệu động
+@Secured	    ✅	                   ❌
+@PreAuthorize	✅	                   ✅
+
+Theo yêu cầu: Chỉ creator của task được phép xóa task
+phụ thuộc vào:
+taskId
+creator
+user hiện tại
+nên phải dùng: @PreAuthorize
